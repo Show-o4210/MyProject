@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "product": "pvzh-launcher",
-  "public_version": "v4.1",
-  "release_code": 100005,
-  "internal_revision": "r-2-62",
+  "public_version": "v5.1",
+  "release_code": 100008,
+  "internal_revision": "r-2-96",
   "channel": "stable",
-  "release_date": "2026-11-14",
-  "title": "PVZH 启动器 v4.1 正式版",
-  "notes": "修复植物与僵尸锦囊和环境卡换阵营时的卡牌基类与出牌阶段标记。包含烟囱工僵尸独立新卡调色修复和跨阵营收藏图回退。",
+  "release_date": "2026-11-22",
+  "title": "PVZH 启动器 v5.1 正式版",
+  "notes": "新增技能组变量判定、同组连续变量效果和变量名表，支持按组启用扩展能力。完善旧 Mod 兼容性转换和美术编辑。支持页直接读取 ShowCheer 赞赏名单，版本查询优先使用 ShowCheer 服务。 支持长按原位替换技能触发，移除外观编辑的固定大小限制，修复旧版覆盖后核心资源准备。",
   "download_url": "https://pan.quark.cn/s/35c024ea8e02"
 }

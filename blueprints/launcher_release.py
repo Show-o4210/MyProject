@@ -1,8 +1,8 @@
 """Stable launcher releases, isolated from historical R-build notifications.
 
-The release identity is a deployment copy of the client's release.json. Only the
-old five-field latest contract is public; ordinary announcements retain one
-source in launcher.json. No requests, uploads or configuration writes occur.
+The release identity is a deployment copy of the client's release.json. The
+delivery snapshot can add bilingual text and GitHub assets for that identity.
+Ordinary announcements retain one source in launcher.json.
 """
 import datetime
 import json
@@ -28,6 +28,13 @@ FIELDS = {
 }
 PUBLIC_VERSION = re.compile(r"v[1-9][0-9]*(?:\.(?:0|[1-9][0-9]*)){0,2}")
 INTERNAL_REVISION = re.compile(r"R[1-9][0-9]*|r-2-(?:0[1-9]|[1-9][0-9]+)")
+DELIVERY_SNAPSHOT = "launcher-release-delivery.json"
+GITHUB_SEGMENT = r"[A-Za-z0-9][A-Za-z0-9_.-]*"
+GITHUB_ASSET_URL = re.compile(
+    rf"https://github\.com/{GITHUB_SEGMENT}/{GITHUB_SEGMENT}/releases/download/"
+    rf"{GITHUB_SEGMENT}/{GITHUB_SEGMENT}\.apk"
+)
+GITHUB_VARIANTS = ("full", "standard")
 
 
 def _finite_number(value):
@@ -89,6 +96,58 @@ def validate_launcher_release(data):
     }
 
 
+def _github_asset(asset):
+    if not isinstance(asset, dict) or set(asset) != {"url", "sha256", "bytes"}:
+        raise ValueError("Invalid GitHub download metadata")
+    size = asset["bytes"]
+    if type(size) is int and asset == {"url": "", "sha256": "", "bytes": 0}:
+        return None
+    url = _text(asset["url"], 4096)
+    if not GITHUB_ASSET_URL.fullmatch(url):
+        raise ValueError("Invalid tagged GitHub Release APK URL")
+    sha256 = asset["sha256"]
+    if (type(size) is not int or not 0 < size < 2 * 1024**3
+            or not isinstance(sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", sha256)):
+        raise ValueError("GitHub APK needs a byte count and SHA-256")
+    return {"url": url, "sha256": sha256, "bytes": size}
+
+
+def validate_release_delivery(data, latest):
+    if (not isinstance(data, dict) or set(data) - {"release_code", "en-US", "github_download", "github_downloads"}
+            or type(data.get("release_code")) is not int
+            or data["release_code"] != latest["release_code"]):
+        raise ValueError("Launcher delivery must match the current release code")
+    result = {}
+    if "en-US" in data:
+        english = data["en-US"]
+        if not isinstance(english, dict) or set(english) != {"title", "notes"}:
+            raise ValueError("Invalid English release text")
+        result["localized"] = {
+            "zh-CN": {key: latest[key] for key in ("title", "notes")},
+            "en-US": {
+                "title": _text(english["title"], 120),
+                "notes": _text(english["notes"], 8000, empty=True, multiline=True),
+            },
+        }
+    if "github_download" in data:
+        asset = _github_asset(data["github_download"])
+        if asset is not None:
+            result["github_download"] = asset
+    if "github_downloads" in data:
+        variants = data["github_downloads"]
+        if not isinstance(variants, dict) or set(variants) - set(GITHUB_VARIANTS):
+            raise ValueError("Invalid GitHub distribution variants")
+        configured = {}
+        for variant in GITHUB_VARIANTS:
+            if variant in variants:
+                asset = _github_asset(variants[variant])
+                if asset is not None:
+                    configured[variant] = asset
+        if configured:
+            result["github_downloads"] = configured
+    return result
+
+
 def _announcements(data):
     # Do not validate or use the historical latest field: it belongs only to the
     # old v1 endpoint and must never become a stable release identity.
@@ -121,14 +180,25 @@ def _announcements(data):
     return clean
 
 
-def launcher_release_manifest():
-    return {
+def launcher_release_manifest(*, strict_delivery=False):
+    base = {
         "schema_version": 1,
         "product": "pvzh-launcher",
         "channel": "stable",
         "latest": validate_launcher_release(_read_snapshot("launcher-release.json")),
         "announcements": _announcements(_read_snapshot("launcher.json")),
     }
+    try:
+        fields = validate_release_delivery(_read_snapshot(DELIVERY_SNAPSHOT), base["latest"])
+        enriched = {**base, "latest": {**base["latest"], **fields}}
+        _wire(enriched)
+    except FileNotFoundError:
+        return base
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        if strict_delivery:
+            raise
+        return base
+    return enriched
 
 
 def _wire(data):

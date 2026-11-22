@@ -39,7 +39,7 @@ def application(**overrides):
 
 @pytest.fixture
 def snapshots(tmp_path, monkeypatch):
-    paths = {name: tmp_path / name for name in ("launcher-release.json", "launcher.json")}
+    paths = {name: tmp_path / name for name in ("launcher-release.json", "launcher.json", release.DELIVERY_SNAPSHOT)}
     write(paths["launcher-release.json"], valid_release())
     write(paths["launcher.json"], notifications())
     monkeypatch.setattr(release, "data_file_path", lambda name: str(paths[name]))
@@ -70,21 +70,25 @@ def unavailable(client, method="GET"):
     return response
 
 
-def test_committed_identity_maps_to_five_public_fields():
+def test_committed_identity_preserves_five_fields_with_bilingual_delivery():
     data = json.loads((ROOT / "data/launcher-release.json").read_text(encoding="utf-8"))
     assert len(data) == 10
-    assert data["public_version"] == "v4.1"
-    assert data["release_code"] == 100005
-    assert data["internal_revision"] == "r-2-62"
-    assert data["release_date"] == "2026-11-14"
+    delivery = json.loads((ROOT / "data" / release.DELIVERY_SNAPSHOT).read_text(encoding="utf-8"))
     response = application().test_client().get(URL)
     assert response.status_code == 200
+    latest = {
+        "release_code": data["release_code"], "version": data["public_version"],
+        "title": data["title"], "notes": data["notes"], "download_url": data["download_url"],
+        "localized": {
+            "zh-CN": {"title": data["title"], "notes": data["notes"]},
+            "en-US": delivery["en-US"],
+        },
+    }
+    if "github_downloads" in delivery:
+        latest["github_downloads"] = delivery["github_downloads"]
     assert response.json == {
         "schema_version": 1, "product": "pvzh-launcher", "channel": "stable",
-        "latest": {"release_code": data["release_code"], "version": data["public_version"],
-                   "title": data["title"], "notes": data["notes"],
-                   "download_url": data["download_url"]},
-        "announcements": notifications()["announcements"],
+        "latest": latest, "announcements": notifications()["announcements"],
     }
     headers(response)
     assert response.mimetype == "application/json"
@@ -100,7 +104,9 @@ def test_legacy_migration_is_isolated_from_stable_feed():
     legacy = client.get("/api/pvzh-launcher/v1/manifest.json", headers=headers).json
     assert legacy["latest"]["release_code"] == 36002
     assert legacy["latest"]["version"] == "v3.1"
-    assert stable["latest"]["version"] == "v4.1"
+    identity = json.loads((ROOT / "data/launcher-release.json").read_text(encoding="utf-8"))
+    assert stable["latest"]["version"] == identity["public_version"]
+    assert stable["latest"]["release_code"] == identity["release_code"]
     assert legacy["latest"]["download_url"] == notifications()["legacy_r_migration"]["download_url"]
     assert legacy["announcements"] == stable["announcements"]
 
@@ -115,6 +121,117 @@ def test_snapshot_is_read_on_each_request_and_normal_announcements_share_source(
     assert first["latest"]["release_code"] == 100001
     assert second["latest"]["release_code"] == 100002
     assert second["announcements"] == notice["announcements"]
+
+
+def delivery():
+    return {"release_code": 100001, "en-US": {"title": "The release", "notes": "First line\nSecond line"},
+            "github_download": {"url": "https://github.com/example/launcher/releases/download/v1/launcher.apk",
+                                "sha256": "a" * 64, "bytes": 865661749}}
+
+
+def test_delivery_is_optional_and_keeps_legacy_routes_byte_equal(client, snapshots):
+    legacy_routes = ("/version", "/api/pvzh-launcher/v1/manifest.json")
+    user_agents = ("PVZH-Launcher/22001", "PVZH-Launcher/36001")
+    before = {(url, agent): client.get(url, headers={"User-Agent": agent}).data
+              for url in legacy_routes for agent in user_agents}
+    baseline = client.get(URL).json
+    write(snapshots[release.DELIVERY_SNAPSHOT], delivery())
+    result = client.get(URL).json
+    assert result["announcements"] == baseline["announcements"]
+    assert {key: result["latest"][key] for key in baseline["latest"]} == baseline["latest"]
+    assert result["latest"]["localized"]["zh-CN"] == {"title": "正式版", "notes": "第一行\n第二行"}
+    assert result["latest"]["localized"]["en-US"] == delivery()["en-US"]
+    assert result["latest"]["github_download"] == delivery()["github_download"]
+    for (url, agent), expected in before.items():
+        assert client.get(url, headers={"User-Agent": agent}).data == expected
+    snapshots[release.DELIVERY_SNAPSHOT].unlink()
+    assert client.get(URL).json == baseline
+
+
+def test_variant_downloads_share_release_and_preserve_configured_legacy(client, snapshots):
+    value = delivery()
+    full = {**value["github_download"], "url": value["github_download"]["url"].replace("launcher.apk", "launcher-full.apk")}
+    standard = {**full, "url": full["url"].replace("-full", "-standard"), "sha256": "b" * 64, "bytes": 265862739}
+    value["github_downloads"] = {"full": full, "standard": standard}
+    write(snapshots[release.DELIVERY_SNAPSHOT], value)
+    latest = client.get(URL).json["latest"]
+    assert latest["release_code"] == value["release_code"]
+    assert latest["github_download"] == value["github_download"]
+    assert latest["github_downloads"] == value["github_downloads"]
+    assert latest["localized"]["en-US"] == value["en-US"]
+
+
+@pytest.mark.parametrize("variants", [[], {"preview": {}}, {"full": None},
+                                      {"standard": {"url": "", "sha256": "", "bytes": False}}])
+def test_invalid_variant_rejects_auxiliary_snapshot(client, snapshots, variants):
+    baseline = client.get(URL).data
+    write(snapshots[release.DELIVERY_SNAPSHOT], {**delivery(), "github_downloads": variants})
+    assert client.get(URL).data == baseline
+    with pytest.raises(ValueError):
+        release.launcher_release_manifest(strict_delivery=True)
+
+
+def test_blank_variant_and_legacy_urls_are_omitted_independently(client, snapshots):
+    value = delivery()
+    standard = value["github_download"]
+    blank = {"url": "", "sha256": "", "bytes": 0}
+    value.update(github_download=blank, github_downloads={"full": blank, "standard": standard})
+    write(snapshots[release.DELIVERY_SNAPSHOT], value)
+    latest = client.get(URL).json["latest"]
+    assert "github_download" not in latest
+    assert latest["github_downloads"] == {"standard": standard}
+    value["github_downloads"]["standard"] = blank
+    write(snapshots[release.DELIVERY_SNAPSHOT], value)
+    latest = client.get(URL).json["latest"]
+    assert "github_download" not in latest and "github_downloads" not in latest
+    assert latest["localized"]["en-US"] == value["en-US"]
+
+
+@pytest.mark.parametrize("changes", [
+    {"release_code": 100002}, {"release_code": 100001.0}, {"en-US": {}},
+    {"en-US": {"title": "bad\x00", "notes": "x"}},
+    {"github_download": {"url": "", "sha256": "", "bytes": False}},
+    {"github_download": {"url": "", "sha256": "", "bytes": 1}},
+    {"internal_revision": "r-2-74"},
+])
+def test_bad_optional_config_preserves_base_feed_and_fails_preflight(client, snapshots, changes):
+    baseline = client.get(URL).data
+    write(snapshots[release.DELIVERY_SNAPSHOT], {**delivery(), **changes})
+    assert client.get(URL).data == baseline
+    with pytest.raises(ValueError):
+        release.launcher_release_manifest(strict_delivery=True)
+
+
+@pytest.mark.parametrize("url", [
+    "http://github.com/example/launcher/releases/download/v1/launcher.apk",
+    "https://github.com.evil.example/example/launcher/releases/download/v1/launcher.apk",
+    "https://someone@github.com/example/launcher/releases/download/v1/launcher.apk",
+    "https://github.com/example/launcher/releases/latest/download/launcher.apk",
+    "https://github.com/example/launcher/releases/download/v1/launcher.apk?key=not-used",
+    "https://github.com/example/launcher/releases/download/../launcher.apk",
+    "https://github.com/example/launcher/releases/download/v1/.launcher.apk",
+    "https://github.com/example/launcher/releases/download/v1/launcher.zip",
+])
+def test_direct_download_accepts_only_tagged_github_apk(url):
+    value = delivery()
+    value["github_download"]["url"] = url
+    with pytest.raises(ValueError):
+        release.validate_release_delivery(value, release.validate_launcher_release(valid_release()))
+
+
+def test_oversized_enrichment_falls_back_to_valid_legacy_payload(client, snapshots):
+    identity = valid_release(); identity["notes"] = "字" * 8000
+    note = notifications()
+    note["announcements"] = [{"id": "long", "title": "公告", "content": "汉" * 8000,
+                              "published_at": "2026-10-30"}]
+    for name, value in [("launcher-release.json", identity), ("launcher.json", note),
+                        (release.DELIVERY_SNAPSHOT, delivery())]:
+        snapshots[name].write_bytes(json.dumps(value, ensure_ascii=False).encode())
+    response = client.get(URL)
+    assert response.status_code == 200
+    assert "localized" not in response.json["latest"]
+    with pytest.raises(ValueError, match="response too large"):
+        release.launcher_release_manifest(strict_delivery=True)
 
 
 @pytest.mark.parametrize("field,bad", [

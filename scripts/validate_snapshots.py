@@ -6,7 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from blueprints.launcher import LEGACY_R_USER_AGENT, launcher_manifest
 from blueprints.launcher_project import PROJECT_LOCALES, launcher_project_snapshot
-from blueprints.launcher_release import launcher_release_manifest
+from blueprints.launcher_release import _wire, launcher_release_manifest
 from blueprints.version import get_version_info
 from utils.json_data import load_json_file
 
@@ -18,7 +18,7 @@ def main():
     launcher_project_snapshot()
     for filename in PROJECT_LOCALES.values():
         launcher_project_snapshot(filename)
-    launcher_release_manifest()
+    _wire(launcher_release_manifest(strict_delivery=True))
     # The featured catalog was intentionally removed; it is not a required
     # deployment snapshot. Its legacy endpoints retain their fail-closed behavior.
     sponsors = load_json_file("sponsors.json")
