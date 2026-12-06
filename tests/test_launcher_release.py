@@ -247,6 +247,8 @@ def test_oversized_enrichment_falls_back_to_valid_legacy_payload(client, snapsho
     ("internal_revision", "R51 RC1"), ("internal_revision", "r51"),
     ("internal_revision", "r-2-0"), ("internal_revision", "r-2-017"),
     ("internal_revision", "r-2-17-rc1"),
+    ("internal_revision", "r-3-0"), ("internal_revision", "r-3-042"),
+    ("internal_revision", "r-3-42-rc2"), ("internal_revision", "r-4-42"),
     ("release_date", "2026-02-30"), ("release_date", "20261030"),
     ("release_date", "2026-10-30Z"), ("release_date", "2026-1-01"),
     ("title", ""), ("title", "\u0085\u2003"), ("title", "x" * 121),
@@ -277,6 +279,17 @@ def test_public_version_patch_and_minor_forms_are_supported(client, snapshots, v
     identity = valid_release(); identity["public_version"] = version
     write(snapshots["launcher-release.json"], identity)
     assert client.get(URL).json["latest"]["version"] == version
+
+
+@pytest.mark.parametrize("revision", ["R51", "r-2-09", "r-2-96", "r-3-1", "r-3-42"])
+def test_supported_revision_stays_out_of_the_public_response(client, snapshots, revision):
+    identity = valid_release()
+    identity["internal_revision"] = revision
+    write(snapshots["launcher-release.json"], identity)
+    response = client.get(URL)
+    assert response.status_code == 200
+    assert response.json["latest"]["release_code"] == identity["release_code"]
+    assert "internal_revision" not in response.json["latest"]
 
 
 def test_valid_boundaries_preserve_original_text_and_unicode_codepoints(client, snapshots):

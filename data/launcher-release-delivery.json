@@ -1,14 +1,7 @@
 {
-  "release_code": 100008,
+  "release_code": 100009,
   "en-US": {
-    "title": "PVZH Launcher v5.1",
-    "notes": "Add named variables, conditions, and ordered effects for skill groups, with extension settings by group. Replace triggers in place while keeping the group's other blocks. Convert compatible older Mods, recolor more cards, and work with artwork without fixed file, texture, or record-count limits. For upgrades from older official resources, the full edition prepares manifest 11066 and its core resources together. The Support page reads the ShowCheer roster. Version checks use ShowCheer first and fall back to Render."
-  },
-  "github_downloads": {
-    "standard": {
-      "url": "https://github.com/Show-o4210/PvZH-AML/releases/download/v5.1/PVZH_Launcher_v5.1_100008_standard_arm64.apk",
-      "sha256": "ec70c91480d42d7f0ca8e03b798bd47eeb1491208e0d56c0674c68c285239ba3",
-      "bytes": 266194052
-    }
+    "title": "PVZH Launcher v6",
+    "notes": "The launcher has a refreshed dark plum and gold interface with smoother transitions in the card, level, and artwork editors. v6 adds Mod collections, cloud downloads, skill-group image exports, and in-game deck sharing, improves the animation and audio timeline, and restores the original-card cutout editor. To report an issue, open Feedback & Suggestions on the Play tab."
   }
 }

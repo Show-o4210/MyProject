@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "product": "pvzh-launcher",
-  "public_version": "v5.1",
-  "release_code": 100008,
-  "internal_revision": "r-2-96",
+  "public_version": "v6",
+  "release_code": 100009,
+  "internal_revision": "r-3-42",
   "channel": "stable",
-  "release_date": "2026-11-22",
-  "title": "PVZH 启动器 v5.1 正式版",
-  "notes": "新增技能组变量判定、同组连续变量效果和变量名表，支持按组启用扩展能力。完善旧 Mod 兼容性转换和美术编辑。支持页直接读取 ShowCheer 赞赏名单，版本查询优先使用 ShowCheer 服务。 支持长按原位替换技能触发，移除外观编辑的固定大小限制，修复旧版覆盖后核心资源准备。",
+  "release_date": "2026-12-06",
+  "title": "PVZH 启动器 v6 正式版",
+  "notes": "启动器换上深紫灰与暖金界面，卡牌、关卡与外观编辑的加载衔接更平滑。新增 Mod 集合、云端下载、技能组长图和游戏内牌组分享，完善音画时间轴，恢复原版纸片人入口。遇到问题可从游玩首页进入「反馈与建议」。",
   "download_url": "https://pan.quark.cn/s/35c024ea8e02"
 }
