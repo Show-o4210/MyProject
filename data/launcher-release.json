@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "product": "pvzh-launcher",
-  "public_version": "v6",
-  "release_code": 100009,
-  "internal_revision": "r-3-42",
+  "public_version": "v6.1",
+  "release_code": 100010,
+  "internal_revision": "r-3-57",
   "channel": "stable",
-  "release_date": "2026-12-06",
-  "title": "PVZH 启动器 v6 正式版",
-  "notes": "启动器换上深紫灰与暖金界面，卡牌、关卡与外观编辑的加载衔接更平滑。新增 Mod 集合、云端下载、技能组长图和游戏内牌组分享，完善音画时间轴，恢复原版纸片人入口。遇到问题可从游玩首页进入「反馈与建议」。",
+  "release_date": "2026-12-13",
+  "title": "PVZH 启动器 v6.1 正式版",
+  "notes": "在卡牌编辑的文本页预览文案，插入图标、颜色和蓝字，为多张卡共用一个解释。游玩首页可选择个人进度或离线本地账号、切换 Mod 集并临时进入原版。修复部分复制卡的获取与战场显示问题，设置中的更新日志可按版本查阅。",
   "download_url": "https://pan.quark.cn/s/35c024ea8e02"
 }

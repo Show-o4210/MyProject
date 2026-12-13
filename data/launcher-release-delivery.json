@@ -1,7 +1,14 @@
 {
-  "release_code": 100009,
+  "release_code": 100010,
   "en-US": {
-    "title": "PVZH Launcher v6",
-    "notes": "The launcher has a refreshed dark plum and gold interface with smoother transitions in the card, level, and artwork editors. v6 adds Mod collections, cloud downloads, skill-group image exports, and in-game deck sharing, improves the animation and audio timeline, and restores the original-card cutout editor. To report an issue, open Feedback & Suggestions on the Play tab."
+    "title": "PVZH Launcher v6.1",
+    "notes": "Preview and edit card text in one tab. Add colors, icons and custom keywords, and reuse explanations across cards. Choose a personal save or an offline local account, switch Mod sets and play the original game once without changing your selection. This update fixes issues with acquiring and displaying copied cards and organizes the changelog by version."
+  },
+  "github_downloads": {
+    "standard": {
+      "url": "https://github.com/Show-o4210/PvZH-AML/releases/download/61/PVZH_Launcher_v6.1_standard_arm64.apk",
+      "sha256": "61781f004366c969b565fb166aa3670a302ff2bbf6640c5a8a5a4ceea83c8f33",
+      "bytes": 228632400
+    }
   }
 }
