@@ -1,11 +1,11 @@
 {
-  "version": "v5.2.0",
-  "version_code": 50200,
-  "update_title": "v5.2.0 · 体验优化",
-  "update_log": "删掉了过场动画，增加了素材文件夹功能",
-  "download_url": "https://pan.quark.cn/s/92d058b77b5f",
-  "force_update": true,
-  "release_date": "2026-11-06",
+  "version": "v6.0.0",
+  "version_code": 60000,
+  "update_title": "v6.0.0 · 从灵感到图鉴",
+  "update_log": "· 首页、工作台和编辑器换了新样子，常用手势有了上手提示。\n· 在首页用「灵感速记」把几行文字变成卡片，还能按卡名或关键词配图。\n· 套系支持标签筛选，可以导出带完整卡面的离线图鉴。\n· 在「设置 → 作品与存储」里找回误删的作品，管理历史版本。\n\n升级前请先导出重要工程包，再直接覆盖安装。请勿卸载旧版。",
+  "download_url": "https://pan.quark.cn/s/e8d0e5114b47",
+  "force_update": false,
+  "release_date": "2026-12-20",
   "minimum_supported_version": null,
   "minimum_supported_version_code": null
 }
