@@ -11,22 +11,10 @@
   },
   "announcements": [
     {
-      "id": "20261114-v41-upgrade",
-      "title": "v4.1 已发布，请尽快更新 / Please update to v4.1",
-      "content": "旧版在卡牌换阵营、调色和收藏图显示上有多处问题，给大家带来不便，抱歉。请尽快从原夸克分享下载并安装 v4.1。升级前请先导出自制 Mod，暂时避免用旧版继续编辑或保存，以免已有内容受影响。\n\nWe’re sorry for the issues in earlier versions, including faction changes, tinting, and collection artwork. Please download and install v4.1 from the existing Quark share as soon as possible. Export your custom Mods before updating and avoid editing or saving them in the older version to protect your work.",
-      "published_at": "2026-11-14"
-    },
-    {
-      "id": "20261109-legacy-r-migration",
-      "title": "旧版启动器升级说明",
-      "content": "此前发布 v1 时误发了 R 版安装包，给大家带来困扰，抱歉。仍在使用旧 R 版的朋友，请先导出自制 Mod，再从原夸克目录下载 v3.1 正式版。",
-      "published_at": "2026-11-09"
-    },
-    {
-      "id": "20261023-launcher-online",
-      "title": "启动器通知服务已上线",
-      "content": "版本检查与公告现已启用。低版本每次进入启动器都会收到提醒。\n升级可查看夸克网盘；如尚未找到新包，可通过启动器的官方社群入口获取帮助。",
-      "published_at": "2026-10-23"
+      "id": "v2-farewell-20261226",
+      "title": "关于停止维护",
+      "content": "由于长期的沟通消耗以及对社区的失望，我决定结束相关作品的维护，并将于北京时间 2027 年 1 月 25 日 20:00 关闭相关在线服务。\n\n感谢大家一路以来的陪伴与支持。\n\n今后我会继续创作其他有趣的作品，欢迎收藏我的个人网站，关注未来的更新。\n\n🌱 https://showcheer.top/\n\n——休切尔",
+      "published_at": "2026-12-26"
     }
   ],
   "legacy_r_migration": {

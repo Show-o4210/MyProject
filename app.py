@@ -1,7 +1,7 @@
 """Read-only PVZH version service with lightweight request admission limits."""
 import os
 
-from flask import Flask, jsonify, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory
 
 from config import Config
 from security import init_request_protection
@@ -12,7 +12,8 @@ from blueprints.launcher_project import launcher_project_bp
 from blueprints.launcher_release import launcher_release_bp
 from blueprints.retired import retired_bp
 from blueprints.sponsors import sponsors_bp
-from blueprints.version import version_bp
+from blueprints.version import build_no_cache_response, version_bp
+from sunset import is_closed
 
 
 def create_app(test_config=None):
@@ -25,6 +26,17 @@ def create_app(test_config=None):
 
     for blueprint in (home_bp, version_bp, launcher_bp, launcher_project_bp, launcher_release_bp, featured_bp, sponsors_bp, retired_bp):
         app.register_blueprint(blueprint)
+
+    client_blueprints = {bp.name for bp in (
+        version_bp, sponsors_bp, launcher_bp, launcher_project_bp, launcher_release_bp,
+    )}
+
+    @app.before_request
+    def retire_client_routes():
+        if request.blueprint in client_blueprints and is_closed():
+            return build_no_cache_response({
+                "code": "SERVICE_RETIRED", "error": "该服务已关闭。", "website": "https://showcheer.top/",
+            }), 410
 
     @app.get("/health")
     def health():

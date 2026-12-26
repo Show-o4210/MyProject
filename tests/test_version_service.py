@@ -49,11 +49,11 @@ def test_launcher_is_still_available_in_real_app(client):
 def test_removed_featured_snapshot_remains_unavailable_in_real_app(client, name):
     url = f"/api/pvzh-diy/v1/featured/{name}.json"
     response = client.get(url)
-    assert response.status_code == 503
-    assert response.json == {"error": "精选目录暂时不可用"}
+    assert response.status_code == 410
+    assert response.json["code"] == "FEATURED_RETIRED"
     assert "no-store" in response.headers["Cache-Control"]
     assert response.headers["Access-Control-Allow-Origin"] == "*"
-    assert client.head(url).status_code == 503
+    assert client.head(url).status_code == 410
     assert client.post(url).status_code == 405
 
 
@@ -68,8 +68,8 @@ def test_index_is_only_a_transition_notice(client):
     response = client.get("/")
     text = response.get_data(as_text=True)
     assert response.status_code == 200
-    for expected in ("PVZH Mod 启动器", "逐步搬到启动器", "迁移仍在进行中", "感谢",
-                     'href="https://m.bilibili.com/space/1578548705"'):
+    for expected in ("PvZH AM", "2027 年 1 月 25 日 20:00", "感谢", "失望", "我们下一个作品再见",
+                     'href="https://showcheer.top/"'):
         assert expected in text
     for removed in ("<script", "<nav", "<form", "<dialog", "localStorage", "vue", "tailwind",
                     'href="/unity"', 'href="/downloads"', 'href="/tools"', "sponsors", "featured"):
