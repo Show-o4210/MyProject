@@ -3,12 +3,14 @@ from xml.sax.saxutils import escape
 
 from flask import Blueprint, Response, current_app, render_template
 
+from sunset import CLOSE_AT, is_closed
+
 home_bp = Blueprint("home", __name__)
 
 
 @home_bp.get("/")
 def index():
-    response = Response(render_template("index.html"))
+    response = Response(render_template("index.html", closed=is_closed(), close_at=CLOSE_AT))
     response.headers["Cache-Control"] = "no-cache"
     return response
 

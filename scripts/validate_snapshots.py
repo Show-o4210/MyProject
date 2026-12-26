@@ -20,7 +20,7 @@ def main():
         launcher_project_snapshot(filename)
     _wire(launcher_release_manifest(strict_delivery=True))
     # The featured catalog was intentionally removed; it is not a required
-    # deployment snapshot. Its legacy endpoints retain their fail-closed behavior.
+    # deployment snapshot. Both endpoints now return HTTP 410.
     sponsors = load_json_file("sponsors.json")
     names = sponsors.get("sponsors") if isinstance(sponsors, dict) else sponsors
     if not isinstance(names, list) or any(not isinstance(name, str) for name in names):

@@ -119,7 +119,7 @@ def test_localized_projects_and_legacy_are_separate():
         assert head.data == b""
         assert head.headers["Content-Language"] == language
     assert client.get(localized).data == client.get(localized + "?lang=zh-CN").data
-    assert client.get(localized + "?lang=en-US").json["title"] == "To every player with an idea"
+    assert client.get(localized + "?lang=en-US").json["title"] == "A farewell from ShowCheer"
     for query in ("?lang=fr", "?lang=", "?lang=en-US&lang=zh-CN"):
         response = client.get(localized + query)
         assert response.status_code == 400
@@ -386,7 +386,7 @@ def test_project_failures_do_not_modify_or_break_existing_service_snapshots(clie
                 "/api/pvzh-diy/v1/featured/version.json",
                 "/api/pvzh-diy/v1/featured/manifest.json", "/thanks"):
         response = client.get(url)
-        expected_status = 503 if "/featured/" in url else 200
+        expected_status = 410 if "/featured/" in url else 200
         assert response.status_code == expected_status, url
         if response.is_json:
             assert response.json.get("code") != "LAUNCHER_PROJECT_UNAVAILABLE"

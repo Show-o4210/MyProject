@@ -1,10 +1,10 @@
-# PVZH 版本服务
+# PvZH 旧版服务 · 停服过渡期
 
-本项目已由在线 Mod 工具站收缩为只读版本与更新信息服务。Web 工具服务停止，相关工具能力正在逐步迁往 **PVZH Mod 启动器**；迁移尚未完成。开发进度见 [B 站](https://m.bilibili.com/space/1578548705)。
+PvZH AM、自制卡工具及相关作品已经停止维护。感谢大家一路以来的支持。新作品见 [休切尔个人网站](https://showcheer.top/)。
 
-首页 `/` 只提供调整说明与感谢，不展示工具、下载中心、玩家精选或赞助界面。
+本站原有在线工具和 DIY 玩家精选已返回 HTTP 410。北京时间 **2027 年 1 月 25 日 20:00** 起，下表中的版本、项目介绍、旧版赞助与鸣谢接口也会返回 HTTP 410。时间判断由 [sunset.py](sunset.py) 在服务端执行，随后将暂停旧站。暂停后，应用页面和 JSON 响应将不再提供。客户端本地缓存及第三方下载资源独立于此服务。
 
-## 保留的客户端接口
+## 过渡期兼容接口
 
 | 内容 | GET 路径 | 配置 |
 | --- | --- | --- |
@@ -13,14 +13,9 @@
 | 正式启动器版本与公告 | `/api/pvzh-launcher/v2/manifest.json` | `data/launcher-release.json`（身份）＋`data/launcher.json`（公告） |
 | 启动器项目留言与名单 | `/api/pvzh-launcher/v1/project.json` | `data/launcher-project.json` |
 | 启动器中英文项目介绍与名单 | `/api/pvzh-launcher/v2/project.json?lang=zh-CN` 或 `?lang=en-US` | `data/launcher-project-zh.json`、`data/launcher-project-en.json` |
-| DIY 玩家精选 | `/api/pvzh-diy/v1/featured/version.json`、`/api/pvzh-diy/v1/featured/manifest.json` | `data/featured.json` |
 | 赞助与鸣谢 | `/sponsors`、`/api/sponsors`、`/thanks`、`/api/thanks`、`/sponsors.txt`、`/thanks.txt` | `data/sponsors.json` |
 
-既有接口沿用原字段、别名、公开 CORS 与禁止缓存的响应头；DIY 和启动器的版本编号彼此独立。玩家精选和赞助仅保留客户端 API，没有网页展示。项目留言使用新增的独立快照，不修改原四份配置中的版本、公告、作品或赞助数据。DIY 配置损坏或缺失时返回 503，不回退到源码里的旧版本。
-
-正式版 v2 接口从独立十字段发行文件生成原五字段 `latest`，普通公告复用原文件。旧 v1 的版本与正文保留，防止历史 R 构建收到正式版升级。发行副本来自客户端唯一 `release.json`，当前对外 v1、内部 R51、独立发布编号 100001；构建默认 development，正式包显式 stable，策略由客户端执行。维护规则见[正式版合同](docs/launcher-release.md)。
-
-项目留言、赞赏者与贡献者名单仅提供有界纯文本JSON，由部署快照维护，没有留言提交、编辑、上传或管理接口。新名单默认为空，不从旧赞助接口自动复制。GitHub按钮地址由客户端固定，项目快照不提供可替换URL；合同见[项目留言说明](docs/launcher-project.md)。
+AM V1 与 V2 共用最终公告，保留各自的发行身份及特定旧 R 版的迁移说明。DIY 的更新数据和旧版赞助快照在过渡期内保持不变。项目留言保留原有鸣谢。维护记录见[正式版合同](docs/launcher-release.md)和[项目留言说明](docs/launcher-project.md)。
 
 旧 `/unity`、`/editor`、`/deck-editor`、`/phantom`、`/downloads`、`/tools` 返回 HTTP 410 及说明页；原工具 API 返回 JSON 410，仅读取路由，不解析上传。工具源码、归档底包和专用资源已退出当前树，仍可从 Git 历史找回。完整旧路径见 `blueprints/retired.py`。
 

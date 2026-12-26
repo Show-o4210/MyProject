@@ -3,26 +3,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="PVZH Mod 工具站调整说明：Web 工具服务停止，工具能力正逐步迁往 PVZH Mod 启动器。">
+    <meta name="description" content="PvZH AM、自制卡工具及相关服务的停服说明与开发者来信。">
     <meta name="theme-color" content="#faf9f6">
-    <title>站点调整说明 · PVZH</title>
+    <title>关于停止维护与未来的计划 · PvZH</title>
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="stylesheet" href="{{ url_for('static', filename='site.css') }}">
     <link rel="canonical" href="{{ config.SITE_BASE_URL }}/">
 </head>
 <body>
     <main>
-        <p class="eyebrow">PVZH · 站点调整说明</p>
-        <h1>工具的故事，<br>换个地方继续。</h1>
-        <p>最近，我正在开发 <strong>PVZH Mod 启动器</strong>。随着开发重心的调整，这个网站也正在卸下 Web 工具的职责：原有在线工具服务已停止，相关工具能力将逐步搬到启动器中。</p>
-        <p>这里今后主要负责为客户端提供版本与更新信息。工具迁移仍在进行中，具体进展和可用功能会随开发推进公布。</p>
-        <p>如果你愿意继续关注，可以到 B 站看看启动器的开发进度。</p>
-        <a class="progress-link" href="https://m.bilibili.com/space/1578548705" target="_blank" rel="noopener noreferrer">关注 B 站开发进度 <span aria-hidden="true">↗</span></a>
+        <p class="eyebrow">PvZH · 开发者来信</p>
+        <h1>关于停止维护与未来的计划</h1>
+        <p>大家好，我是切尔。</p>
+        <p>PvZH AM、自制卡工具及其他相关作品已停止维护。本站的版本检查、在线公告、项目介绍及旧版鸣谢接口{% if closed %}已于{% else %}将于{% endif %}北京时间 <strong><time datetime="{{ close_at.isoformat() }}">{{ close_at.year }} 年 {{ close_at.month }} 月 {{ close_at.day }} 日 {{ close_at.strftime('%H:%M') }}</time></strong> 关闭。</p>
+        <p>坦白说，我对社区感到了失望。反复解释、回应误解所消耗的精力，让我逐渐失去了最初创作时的快乐。</p>
+        <p>不过，我并不后悔做过这些作品。感谢每一位理解、支持我，以及用这些工具创造出有趣内容的朋友。</p>
         <div class="thanks">
-            <p>感谢每一位使用过这些工具、提出建议、反馈问题的朋友，也感谢所有支持和帮助过这个项目的人。</p>
-            <p>你们的耐心与支持，让它走到了今天。我们在新的地方继续见。</p>
+            <p>今后，我想尝试一些新的方向。如果你喜欢我做的东西，欢迎收藏我的个人网站。</p>
+            <a class="progress-link" href="https://showcheer.top/">看看我的其他作品 <span aria-hidden="true">↗</span></a>
         </div>
-        <footer>感谢一路同行。</footer>
+        <footer>我们下一个作品再见。<br>——休切尔 · 2026 年 12 月 26 日</footer>
     </main>
 </body>
 </html>

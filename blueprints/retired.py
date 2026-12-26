@@ -21,8 +21,8 @@ def retired_tool():
     return jsonify({
         "ok": False, "success": False, "status": "error", "archived": True,
         "code": "WEB_TOOLS_RETIRED",
-        "error": "Web 工具服务已停止，工具能力正在逐步迁往 PVZH Mod 启动器。",
-        "message": "请访问首页查看站点调整说明。", "notice_url": "/",
+        "error": "Web 工具服务已停止，PvZH AM 已停止维护。",
+        "message": "请访问首页查看停服说明。", "notice_url": "/",
     }), 410
 
 
